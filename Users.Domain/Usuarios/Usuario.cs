@@ -1,4 +1,7 @@
-﻿namespace Users.Domain.Usuarios;
+using System.Net.Mail;
+using Users.Domain.Common;
+
+namespace Users.Domain.Usuarios;
 
 public sealed class Usuario
 {
@@ -10,14 +13,34 @@ public sealed class Usuario
     public Role Role { get; private set; }
     public DateTime CriadoEmUtc { get; private set; }
 
-    private Usuario() { } // EF
+    private Usuario() { }
 
     public static Usuario CriarDoador(string nomeCompleto, string email, Cpf cpf, string senhaHash)
     {
-        // TODO 1: validar nome (obrigatório, tamanho máximo)
-        // TODO 2: validar e normalizar email (trim + lower)
-        // TODO 3: senhaHash obrigatório (aqui já chega o hash, nunca a senha)
-        // TODO 4: montar com Id novo, Role.Doador e CriadoEmUtc = DateTime.UtcNow
-        throw new NotImplementedException();
+        if (string.IsNullOrWhiteSpace(nomeCompleto))
+            throw new DomainException("Nome completo é obrigatório.");
+
+        if (string.IsNullOrWhiteSpace(email))
+            throw new DomainException("E-mail é obrigatório.");
+
+        var emailNormalizado = email.Trim().ToLowerInvariant();
+        if (!MailAddress.TryCreate(emailNormalizado, out _))
+            throw new DomainException("E-mail inválido.");
+
+        ArgumentNullException.ThrowIfNull(cpf);
+
+        if (string.IsNullOrWhiteSpace(senhaHash))
+            throw new DomainException("Senha é obrigatória.");
+
+        return new Usuario
+        {
+            Id = Guid.CreateVersion7(),
+            NomeCompleto = nomeCompleto.Trim(),
+            Email = emailNormalizado,
+            Cpf = cpf,
+            SenhaHash = senhaHash,
+            Role = Role.Doador,
+            CriadoEmUtc = DateTime.UtcNow
+        };
     }
 }
