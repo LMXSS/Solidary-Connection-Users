@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Users.Api.Erros;
 using Users.Domain.Common;
 using Users.Domain.Usuarios;
 using Users.Infra;
@@ -16,12 +15,9 @@ builder.Services.AddDbContext<UsersDbContext>(options =>
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddSingleton<IPasswordHasher, BCryptPasswordHasher>();
-builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();
-
-app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {

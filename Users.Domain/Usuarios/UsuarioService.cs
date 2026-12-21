@@ -4,19 +4,30 @@ namespace Users.Domain.Usuarios;
 
 public sealed class UsuarioService(IUsuarioRepository repositorio, IPasswordHasher hasher) : IUsuarioService
 {
-    public async Task<DoadorResponse> CadastrarDoadorAsync(CadastrarDoadorRequest request, CancellationToken ct)
+    private const string EmailJaCadastrado = "E-mail já cadastrado.";
+
+    public async Task<Resultado<DoadorResponse>> CadastrarDoadorAsync(CadastrarDoadorRequest request, CancellationToken ct)
     {
         var email = request.Email.Trim().ToLowerInvariant();
 
         if (await repositorio.EmailExisteAsync(email, ct))
-            throw new EmailJaCadastradoException(email);
+            return Resultado<DoadorResponse>.Falha(TipoErro.Conflito, EmailJaCadastrado);
 
-        var cpf = Cpf.Criar(request.Cpf);
-        var senhaHash = hasher.Hash(request.Senha);
-        var usuario = Usuario.CriarDoador(request.NomeCompleto, email, cpf, senhaHash);
+        Usuario usuario;
+        try
+        {
+            var cpf = Cpf.Criar(request.Cpf);
+            var senhaHash = hasher.Hash(request.Senha);
+            usuario = Usuario.CriarDoador(request.NomeCompleto, email, cpf, senhaHash);
+        }
+        catch (DomainException ex)
+        {
+            return Resultado<DoadorResponse>.Falha(TipoErro.Validacao, ex.Message);
+        }
 
-        await repositorio.AdicionarAsync(usuario, ct);
+        if (!await repositorio.AdicionarAsync(usuario, ct))
+            return Resultado<DoadorResponse>.Falha(TipoErro.Conflito, EmailJaCadastrado);
 
-        return new DoadorResponse(usuario.Id, usuario.NomeCompleto, usuario.Email);
+        return Resultado<DoadorResponse>.Ok(new DoadorResponse(usuario.Id, usuario.NomeCompleto, usuario.Email));
     }
 }
