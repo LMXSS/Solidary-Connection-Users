@@ -1,17 +1,17 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Users.Domain.Usuarios;
+using Users.Domain.Accounts;
 
-namespace Users.Infra.Usuarios;
+namespace Users.Infra.Accounts;
 
-public sealed class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
+public sealed class UserConfiguration : IEntityTypeConfiguration<User>
 {
-    public void Configure(EntityTypeBuilder<Usuario> builder)
+    public void Configure(EntityTypeBuilder<User> builder)
     {
-        builder.ToTable("Usuarios");
+        builder.ToTable("Users");
         builder.HasKey(u => u.Id);
 
-        builder.Property(u => u.NomeCompleto)
+        builder.Property(u => u.FullName)
             .IsRequired()
             .HasMaxLength(200);
 
@@ -22,11 +22,11 @@ public sealed class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
             .IsUnique();
 
         builder.Property(u => u.Cpf)
-            .HasConversion(cpf => cpf.Numero, valor => Cpf.Criar(valor))
+            .HasConversion(cpf => cpf.Number, value => Cpf.Create(value))
             .IsRequired()
             .HasMaxLength(11);
 
-        builder.Property(u => u.SenhaHash)
+        builder.Property(u => u.PasswordHash)
             .IsRequired();
 
         builder.Property(u => u.Role)

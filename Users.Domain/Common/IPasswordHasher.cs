@@ -2,6 +2,6 @@ namespace Users.Domain.Common;
 
 public interface IPasswordHasher
 {
-    string Hash(string senha);
-    bool Verificar(string senha, string hash);
+    string Hash(string password);
+    bool Verify(string password, string hash);
 }

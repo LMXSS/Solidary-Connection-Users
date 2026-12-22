@@ -1,21 +1,17 @@
-using Microsoft.EntityFrameworkCore;
-using Users.Domain.Common;
-using Users.Domain.Usuarios;
+using Users.Domain;
 using Users.Infra;
-using Users.Infra.Seguranca;
-using Users.Infra.Usuarios;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var connectionString = builder.Configuration.GetConnectionString("UsersDb")
+    ?? throw new InvalidOperationException("Connection string 'UsersDb' não configurada.");
+
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
-builder.Services.AddDbContext<UsersDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("UsersDb")));
-
-builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
-builder.Services.AddScoped<IUsuarioService, UsuarioService>();
-builder.Services.AddSingleton<IPasswordHasher, BCryptPasswordHasher>();
 builder.Services.AddProblemDetails();
+
+builder.Services.AddDomain();
+builder.Services.AddInfra(connectionString);
 
 var app = builder.Build();
 

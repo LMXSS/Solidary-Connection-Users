@@ -1,4 +1,4 @@
-﻿namespace Users.Domain.Usuarios;
+namespace Users.Domain.Accounts;
 
 public enum Role
 {
