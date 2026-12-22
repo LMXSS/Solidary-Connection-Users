@@ -3,7 +3,8 @@ namespace Users.Domain.Common;
 public enum ErrorType
 {
     Validation,
-    Conflict
+    Conflict,
+    Unauthorized
 }
 
 public sealed class Result<T>

@@ -16,6 +16,7 @@ public sealed class DonorsController : ApiControllerBase
 
     [HttpPost]
     [ProducesResponseType<DonorResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Register(RegisterDonorRequest request, CancellationToken ct)
     {
         var result = await _userService.RegisterDonorAsync(request, ct);
